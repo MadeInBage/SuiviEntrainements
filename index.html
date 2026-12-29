@@ -92,13 +92,17 @@ summary::-webkit-details-marker{display:none}summary h2{flex:1}.cnt{font-weight:
 .gl i{font-style:normal;font-size:14px;font-weight:500;color:var(--mut);pointer-events:none}.gl i.in{color:var(--ink)}
 .gl b{position:absolute;left:calc(8px + (100% - 16px)*(var(--n) - .5)/10);top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:44px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:700;pointer-events:none;transition:left .18s ease-out}
 .gl.drag b{transition:none;font-weight:500}.dh1 b{color:var(--ink);font-weight:700}
+.fields>[data-k=pace],[data-a=rameur] .fields>[data-k=cal],[data-a=velo] .fields>[data-k=cal]{grid-column:1/-1}
+.fch{font-size:12px;font-weight:500;color:var(--mut);margin-bottom:6px}
+.rec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:10px 4px 0;min-height:56px}.rec b{display:block;font-weight:600}.rec .rn{display:block;font-size:12px;line-height:16px;color:var(--mut)}
+.rec output{font-size:34px;line-height:1;font-weight:500;letter-spacing:-.04em;white-space:nowrap;color:var(--acct)}.rec output.no{color:var(--open)}.rec output small{font-size:12px;letter-spacing:0;color:var(--mut);margin-left:4px}
 .send{display:flex;gap:8px}.send .p{flex:1}
 @media(min-width:900px){.cols:not(:has(>details:not([open]))){align-items:stretch}}
 @media(max-width:359px){#pg-a{font-size:12px;padding:0 3px}.f{padding-inline:8px}.f .t{font-size:11.5px;letter-spacing:-.03em}.f.hs .t{font-size:11px;margin-right:-6px}.gl b{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:16px}.fields .dt{grid-template-columns:1fr}}
 .hero{display:grid;gap:18px}@media(min-width:1100px){.hero{grid-template-columns:220px minmax(0,1fr)}}
 .big{font-size:clamp(44px,7vw,68px);font-weight:500;letter-spacing:-.045em;line-height:1}.big small{font-size:18px;letter-spacing:0;color:var(--mut);margin-left:6px}
 .chip{display:inline-block;background:var(--soft);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;margin-top:10px}
-dl{margin:0}dl.kv div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--soft)}dl.kv div:first-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:600;text-align:right}
+dl{margin:0}dl.kv div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--soft)}dl.kv div:first-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:600;text-align:right;white-space:nowrap}
 .ch{position:relative}.ch svg{display:block;width:100%;touch-action:pan-y}.ch text{font:500 12px Manrope,system-ui,sans-serif;fill:var(--mut)}.ch line{stroke:var(--soft)}
 .ch .d{fill:var(--acc)}.ch .pa{fill:none;stroke:var(--acc);stroke-width:1.5}.ch.h g.c{opacity:.35}.ch.h g.c.on{opacity:1}
 .tip{position:absolute;top:-34px;background:var(--fld);border-radius:12px;box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.18);padding:8px 12px;pointer-events:none;font-size:13px;font-weight:600;white-space:nowrap;z-index:2}.tip span{display:block;font-size:12px;font-weight:400;color:var(--mut)}
@@ -194,13 +198,18 @@ cal:{l:'Calories',t:'Calories brûlées',s:'Calories',u:'cal',min:0,max:20000},
 cad:{l:'Cadence moy.',t:'Cadence moyenne',s:'Cadence',u:'pas/min',min:20,max:300},
 pace:{l:'Rythme moy.',t:'Rythme moyen',s:'Rythme',u:'/km',ph:'mm:ss',mask:2},
 hr:{l:'FC moyenne',t:'Fréq. cardiaque moy.',s:'Fréq. cardiaque',u:'bpm',min:30,max:240},
+hrmax:{l:'FC maximale',t:'Fréquence cardiaque maximale',s:'FC max.',u:'bpm',min:30,max:240},
+hrfin:{l:'FC à la fin',t:"Fréquence cardiaque à la fin de l'entraînement",s:'FC à la fin',u:'bpm',min:30,max:240},
+hr2:{l:'FC 2 min après',t:'Fréquence cardiaque 2 minutes après',s:'FC 2 min après',u:'bpm',min:30,max:240},
+rec:{t:'Récupération cardiaque en 2 min',s:'Récupération',u:'bpm',calc:1},
 temp:{l:'Temp. ext.',t:'Température ext.',s:'Température',u:'°C',dec:1,min:-50,max:50,sign:1},
 hum:{t:'Humidité',s:'Humidité',u:'%',min:0,max:100},
 diff:{t:'Difficulté',s:'Difficulté',u:'/10',min:1,max:10}};
-const ACT={jogging:{n:'Jogging',de:'de jogging',f:['dur','dist','cal','cad','pace','hr','temp','hum','diff']},
-tapis:{n:'Tapis de course',de:'de tapis',f:['dur','dist','cal','cad','pace','hr','diff']},
-rameur:{n:'Rameur',de:'de rameur',f:['dur','dist','cal','hr','diff']},
-velo:{n:'Vélo stationnaire',de:'de vélo',f:['dur','dist','cal','hr','diff']}};
+const ACT={jogging:{n:'Jogging',de:'de jogging',f:['dur','dist','cal','cad','pace','hr','hrmax','hrfin','hr2','rec','temp','hum','diff']},
+tapis:{n:'Tapis de course',de:'de tapis',f:['dur','dist','cal','cad','pace','hr','hrmax','hrfin','hr2','rec','diff']},
+rameur:{n:'Rameur',de:'de rameur',f:['dur','dist','cal','hr','hrmax','hrfin','hr2','rec','diff']},
+velo:{n:'Vélo stationnaire',de:'de vélo',f:['dur','dist','cal','hr','hrmax','hrfin','hr2','rec','diff']}};
+const FC=['hr','hrmax','hrfin','hr2'],ecart=(x,y)=>x>0&&y>0?x-y:null; /* récupération = fin moins 2 minutes après */
 const AK=Object.keys(ACT),PAGES={...ACT,analyses:{n:'Analyses'},ajustements:{n:'Ajustements'}};
 const MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],MC=['janv.','févr.','mars','avr.','mai','juin','juill.','août','sept.','oct.','nov.','déc.'];
 
@@ -252,7 +261,9 @@ $('#pages').innerHTML=AK.map(a=>{const A=ACT[a];return`<section data-v="${a}" da
 <div class="fields"><div class="dt">
 <label class="f pick" data-k="date"><span class="t">Date</span><span class="v"><span></span></span><input type="date" id="${a}-date" aria-label="Date"></label>
 <label class="f pick" data-k="time"><span class="t">Départ</span><span class="v"><span></span></span><input type="time" id="${a}-time" aria-label="Heure de départ"></label></div>
-${A.f.filter(k=>k!=='diff').map(k=>F[k].sign?`<div style="position:relative">${field(a,k)}<button type="button" class="sg" aria-label="Changer le signe de la température">±</button></div>`:field(a,k)).join('')}</div>
+${A.f.filter(k=>k!=='diff'&&k!=='rec'&&!FC.includes(k)).map(k=>F[k].sign?`<div style="position:relative">${field(a,k)}<button type="button" class="sg" aria-label="Changer le signe de la température">±</button></div>`:field(a,k)).join('')}</div>
+<div class="fc" role="group" aria-label="Fréquence cardiaque"><p class="fch">Fréquence cardiaque</p><div class="fields">${FC.map(k=>field(a,k)).join('')}</div>
+<div class="rec"><span><b>Récupération en 2 min</b><span class="rn"></span></span><output id="${a}-rec" for="${a}-hrfin ${a}-hr2"></output></div></div>
 <div class="diff"><div class="dh1"><span id="${a}-dl">Difficulté, de 1 (facile) à 10 (maximale)</span><button type="button" class="dx" hidden aria-label="Effacer la difficulté">Effacer</button></div>
 <div class="gl" role="slider" tabindex="0" aria-label="Difficulté, de 1 (facile) à 10 (maximale)" aria-valuemin="1" aria-valuemax="10">${[1,2,3,4,5,6,7,8,9,10].map(n=>n===1||n===10?`<i>${n}</i>`:'<i></i>').join('')}<b hidden></b></div></div>
 <p class="msg fm" role="status" hidden></p>
@@ -269,8 +280,10 @@ function paintForm(a,skip){const d=dr(a),v=d.v,s=sec(a);
  $('.ft',s).textContent=d.edit?'Modifier la séance':'Nouvelle séance';$('.sv',s).textContent=d.edit?'Enregistrer les changements':'Enregistrer la séance';$('.cx',s).hidden=!d.edit;
  const da=v.date||today(),di=$(`#${a}-date`),ti=$(`#${a}-time`);if(di!==skip)di.value=da;if(ti!==skip)ti.value=v.time||'';di.max=today();
  di.parentNode.querySelector('.v span').textContent=fDate(da);const ts=ti.parentNode.querySelector('.v span');ts.textContent=v.time||'hh:mm';ts.className=v.time?'':'ph';
- for(const k of ACT[a].f){if(k==='diff')continue;const i=$(`#${a}-${k}`);if(i===skip)continue;
+ for(const k of ACT[a].f){if(k==='diff'||k==='rec')continue;const i=$(`#${a}-${k}`);if(i===skip)continue;
   if(k==='pace'){const au=v.pace?null:autoPace(a);i.value=v.pace||(au?ms(au):'');i.closest('.f').querySelector('.t').textContent=au?'Rythme calc.':F.pace.l}else i.value=v[k]||''}
+ const A1=num(v.hrfin),B1=num(v.hr2),ok=x=>x>=F.hr.min&&x<=F.hr.max,q=ok(A1)&&ok(B1)?ecart(Math.round(A1),Math.round(B1)):null,ou=$(`#${a}-rec`);
+ ou.className=q==null?'no':'';ou.innerHTML=(q==null?'—':nf(q))+'<small>bpm</small>';$('.rn',s).textContent=q==null?'Fin moins 2 min après':q<0?'La fréquence a monté : vérifie les deux':`${nf(A1)} − ${nf(B1)}`;
  const g=$('.gl',s),n=+v.diff||0,b=$('b',g);g.style.setProperty('--n',n||1);b.hidden=!n;b.textContent=n||'';$('.dx',s).hidden=!n;$$('i',g).forEach((x,j)=>x.classList.toggle('in',j<n));
  $(`#${a}-dl`).innerHTML=n?`Difficulté : <b>${n} sur 10</b>`:'Difficulté, de 1 (facile) à 10 (maximale)';
  g.setAttribute('aria-valuenow',n||1);g.setAttribute('aria-valuetext',n?n+' sur 10':'Non indiquée')}
@@ -297,12 +310,14 @@ for(const a of AK){const s=sec(a),form=$('form',s);
 }
 function read(a){const v=dr(a).v,o={a,date:v.date||today(),time:/^\d\d:\d\d/.test(v.time||'')?v.time.slice(0,5):null},bad=[];
  if(!okDate(o.date)||o.date>today())bad.push(['date','La date ne peut pas être dans le futur.']);
- for(const k of ACT[a].f){const f=F[k];let x;
+ for(const k of ACT[a].f){const f=F[k];let x;if(f.calc)continue;
   if(f.mask){x=secs(v[k]);if(k==='pace'&&!x){x=autoPace(a)}if(!x)x=null}else x=num(v[k]);
   if(x==null&&f.req)bad.push([k,`Il manque ${f.req}.`]);
   else if(Number.isNaN(x))bad.push([k,`${f.t} : entre un nombre.`]);
   else if(x!=null&&f.max!=null&&(x<f.min||x>f.max))bad.push([k,`${f.t} : entre ${nf(f.min,f.min%1?2:0)} et ${nf(f.max)} ${f.u}.`]);
   o[k]=x==null?null:f.dec?Math.round(x*100)/100:Math.round(x)}
+ o.rec=ecart(o.hrfin,o.hr2);
+ if(!bad.length&&o.hrmax){if(o.hr>o.hrmax)bad.push(['hrmax','La fréquence maximale ne peut pas être plus basse que la moyenne.']);else if(o.hrfin>o.hrmax)bad.push(['hrmax',"La fréquence maximale ne peut pas être plus basse que celle de la fin."])}
  if('pace'in o)o.paceAuto=!v.pace;
  return{o,bad}}
 const late=(p,t)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'late'}),t))]);
@@ -345,7 +360,7 @@ function pageAct(a){const s=sec(a),A=ACT[a],R=of(a),t=D(today()),d30=iso(add(t,-
  if(!R.length){G.innerHTML=`<p class="empty">Le graphique se dessinera à partir de ta première séance ${A.de}.</p>`;H.innerHTML=`<p class="empty">Rien à afficher encore. Remplis « Nouvelle séance » : le temps et la distance suffisent, le reste est facultatif.</p>`;return}
  const g=gran[a]||(gran[a]='s'),kv=[['Séances',nf(c.length)],['Temps total',c.length?hm(sum(c,'dur')):'—']];
  if(A.f.includes('pace')&&km)kv.push(['Rythme moyen',ms(Math.round(sum(c,'dur')/km))+' /km']);
- const h=avg(c,'hr'),df=avg(c,'diff');if(h)kv.push(['Fréq. cardiaque',nf(h)+' bpm']);if(df)kv.push(['Difficulté',nf(df,1)+'/10']);
+ const h=avg(c,'hr'),df=avg(c,'diff');if(h)kv.push(['Fréq. cardiaque',nf(h)+' bpm']);const rc=avg(c,'rec');if(rc!=null)kv.push(['Récupération, 2 min',nf(rc)+' bpm']);if(df)kv.push(['Difficulté',nf(df,1)+'/10']);
  G.innerHTML=`<div class="hero"><div><p class="lab" style="margin-bottom:8px">30 derniers jours</p><p class="big">${nf(km,1)}<small>km</small></p>${pk?`<span class="chip">${km>=pk?'+':'−'}${nf(Math.abs(km/pk-1)*100)} % vs 30 jours avant</span>`:''}<dl class="kv" style="margin-top:12px">${kv.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl></div>
  <div><div class="gs" data-gr></div><p class="lab un" style="margin:14px 0 4px"></p><div class="ch"></div><p class="leg note"><span><i></i>${g==='m'?'Mois terminé':'Semaine terminée'}</span><span><i class="o"></i>En cours</span></p></div></div>`;
  glide($('[data-gr]',G),'Regroupement',[['s','Semaines'],['m','Mois']],()=>gran[a],v=>{const foc=document.activeElement===$('[data-gr]',G);gran[a]=v;pageAct(a);if(foc)$('[data-gr]',G).focus({preventScroll:true})});
@@ -353,7 +368,7 @@ function pageAct(a){const s=sec(a),A=ACT[a],R=of(a),t=D(today()),d30=iso(add(t,-
  if(B.some(b=>b.v)){const u=dotCols(ch,B,`Distance ${g==='m'?'par mois':'par semaine'}, ${A.n}. `+B.map(b=>`${b.f} : ${nf(b.v,1)} km`).join('; '));$('.un',G).textContent=u?`1 point = ${nf(u,u%1?1:0)} km · point réduit = fraction`:''}
  else ch.innerHTML=`<p class="empty">Aucune séance dans les ${B.length} ${g==='m'?'derniers mois':'dernières semaines'}.</p>`;
  hist(a)}
-function hist(a){const s=sec(a),A=ACT[a],R=of(a),H=$('.hi',s),mx=mixte(),n=shown[a]||20,so=sort[a]||{k:'date',d:-1},ks=['date','time',...A.f],nm={date:'Date',time:'Départ'};
+function hist(a){const s=sec(a),A=ACT[a],R=of(a),H=$('.hi',s),mx=mixte(),n=shown[a]||20,so=sort[a]||{k:'date',d:-1},ks=['date','time',...A.f.filter(k=>k!=='hrfin'&&k!=='hr2')],nm={date:'Date',time:'Départ'};
  const key=r=>so.k==='date'?r.date+(r.time||''):r[so.k],T=[...R].sort((x,y)=>{const p=key(x),q=key(y);return p==null?1:q==null?-1:p<q?-so.d:p>q?so.d:0});
  const cell=(r,k)=>k==='date'?`<button data-o="${esc(r.id)}">${fDate(r.date)}</button>${r.f&&mx?' <span class="note">fictive</span>':''}`:k==='time'?r.time||'—':val(k,r[k],false);
  const hu=k=>nm[k]||F[k].s+(F[k].u?`<br>${F[k].u.replace('/km','min/km')}`:'');
@@ -369,7 +384,7 @@ function openRow(id){const r=rows.find(x=>x.id===id);if(!r)return;cur=r;arm=0;$(
  $('#dl-t').textContent=`${ACT[r.a].n}, ${val('dist',r.dist)}`;$('#dl-s').textContent=fDate(r.date)+(r.time?`, départ à ${r.time}`:'')+(r.f?' · donnée fictive':'');
  $('#dl-b').innerHTML=ACT[r.a].f.map(k=>`<div><dt>${F[k].t.replace('ext.','extérieure').replace('Fréq. cardiaque moy.','Fréquence cardiaque moyenne')}${k==='pace'&&r.paceAuto?' (calculé)':''}</dt><dd>${val(k,r[k])}</dd></div>`).join('');dlg.showModal()}
 $('#dl-x').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
-$('#dl-e').onclick=()=>{const r=cur,a=r.a,v={date:r.date,time:r.time||''};for(const k of ACT[a].f){const x=r[k];v[k]=x==null||(k==='pace'&&r.paceAuto)?'':k==='dur'?hms(x):k==='pace'?ms(x):String(k==='dist'?x.toFixed(2):x).replace('.',',')}
+$('#dl-e').onclick=()=>{const r=cur,a=r.a,v={date:r.date,time:r.time||''};for(const k of ACT[a].f){if(F[k].calc)continue;const x=r[k];v[k]=x==null||(k==='pace'&&r.paceAuto)?'':k==='dur'?hms(x):k==='pace'?ms(x):String(k==='dist'?x.toFixed(2):x).replace('.',',')}
  drafts[a]={id:r.id,edit:1,f:r.f,v};keep();dlg.close();clean(a);paintForm(a);$('details',sec(a)).open=true;scrollTo({top:0})};
 $('#dl-d').onclick=async()=>{const b=$('#dl-d');if(!arm){arm=1;b.textContent='Confirmer la suppression';return}b.disabled=true;
  try{if(base.some(r=>r.id===cur.id))await late(col.doc(cur.id).delete(),12000);if(demo&&cur.id.startsWith('demo-'))await late(col.doc('demo').set({...demo,masques:[...(demo.masques||[]),cur.id]}),12000);if(drafts[cur.a]?.id===cur.id){delete drafts[cur.a];keep();paintForm(cur.a)}dlg.close()}catch(e){$('#dl-err').hidden=false;$('#dl-err').textContent="La séance n'a pas pu être supprimée. Le stockage de Safari est peut-être plein ou bloqué (navigation privée)."}b.disabled=false};
@@ -387,7 +402,7 @@ function analyses(){
 function prog(from){const a=pgA,m=$('#pg-m').value,el=$('#pg-ch'),R=of(a).filter(r=>r.date>=from&&r[m]!=null).reverse();
  if(R.length<2){el.innerHTML=`<p class="empty">${R.length?'Une seule séance':'Aucune séance'} avec cette mesure dans la période. Il en faut au moins deux pour voir une progression.</p>`;return}
  el.innerHTML=`<p class="lab" style="margin-bottom:4px">1 point = 1 séance${m==='pace'?' · plus bas = plus rapide':''}</p><div class="ch"></div>`;
- const c=$('.ch',el),W=c.clientWidth;if(!W)return;const H=170,T=44,L=m==='dur'?62:46,t0=+D(R[0].date),t1=+D(R.at(-1).date)||1;let lo=Math.min(...R.map(r=>r[m])),hi=Math.max(...R.map(r=>r[m]));const pad=(hi-lo||Math.abs(hi)*.1||1)*.12;lo-=pad;hi+=pad;if(m!=='temp')lo=Math.max(0,lo);
+ const c=$('.ch',el),W=c.clientWidth;if(!W)return;const H=170,T=44,L=m==='dur'?62:46,t0=+D(R[0].date),t1=+D(R.at(-1).date)||1;let lo=Math.min(...R.map(r=>r[m])),hi=Math.max(...R.map(r=>r[m]));const pad=(hi-lo||Math.abs(hi)*.1||1)*.12;lo-=pad;hi+=pad;if(m!=='temp'&&m!=='rec')lo=Math.max(0,lo);
  const X=r=>L+10+(W-L-20)*(t1===t0?.5:(D(r.date)-t0)/(t1-t0)),Y=v=>T+H-(v-lo)/(hi-lo)*H,fv=v=>val(m,m==='dur'||m==='pace'?Math.round(v):hi-lo<8?Math.round(v*10)/10:Math.round(v),false);
  const tick=v=>m==='dist'||hi-lo<8&&m!=='dur'&&m!=='pace'?nf(v,1):fv(v);
  let s='';for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3,y=Y(v);s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${tick(v)}</text>`}
@@ -396,7 +411,7 @@ function prog(from){const a=pgA,m=$('#pg-m').value,el=$('#pg-ch'),R=of(a).filter
  let t;const v=$('svg',c),on=e=>{const x=e.clientX-c.getBoundingClientRect().left;let j=0;R.forEach((r,i)=>{if(Math.abs(X(r)-x)<Math.abs(X(R[j])-x))j=i});c.classList.add('h');$$('g.c',c).forEach((g,i)=>g.classList.toggle('on',i===j));t??=c.appendChild(Object.assign(document.createElement('div'),{className:'tip'}));t.innerHTML=`<span>${fDate(R[j].date)}</span>${val(m,R[j][m])}`;t.style.left=Math.max(0,Math.min(W-t.offsetWidth,X(R[j])-t.offsetWidth/2))+'px'};
  v.onpointermove=on;v.onpointerdown=on;v.onpointerleave=()=>{c.classList.remove('h');t?.remove();t=null}}
 let pgA='jogging';
-const fillM=()=>{const m=$('#pg-m'),o=m.value,f=ACT[pgA].f;m.innerHTML=f.map(k=>`<option value="${k}">${F[k].t.replace('ext.','extérieure').replace('Fréq. cardiaque moy.','Fréquence cardiaque')}</option>`).join('');m.value=f.includes(o)?o:f.includes('pace')?'pace':'dist'};fillM();
+const fillM=()=>{const m=$('#pg-m'),o=m.value,f=ACT[pgA].f.filter(k=>k!=='hrfin'&&k!=='hr2');m.innerHTML=f.map(k=>`<option value="${k}">${F[k].t.replace('ext.','extérieure').replace('Fréq. cardiaque moy.','Fréquence cardiaque moyenne')}</option>`).join('');m.value=f.includes(o)?o:f.includes('pace')?'pace':'dist'};fillM();
 glide($('#pg-a'),'Activité',[['jogging','Jogging'],['tapis','Tapis'],['rameur','Rameur'],['velo','Vélo']],()=>pgA,v=>{pgA=v;fillM();analyses()});$('#pg-m').onchange=analyses;if(![30,90,365].includes(per))per=30;glide($('#an-per'),'Période',[[30,'30 jours'],[90,'90 jours'],[365,'12 mois']],()=>per,v=>{per=v;LS.set('per',v);analyses()});
 
 /* ---------- Ajustements ---------- */
@@ -409,7 +424,7 @@ function ajust(){rappel();$('#aj-sum').textContent=rows?`${pl(rows.length,'séan
 async function out(name,data){tell('');try{await dl.save({filename:name,data});if(name.endsWith('.json')){LS.set('sauv',today());rappel()}tell('Copie prête : '+name)}catch(e){if(e?.code!=='declined')tell("La copie n'a pas pu être créée ici. Réessaie, ou ouvre la page dans Safari.",1)}}
 $('#ex-json').onclick=()=>out(`entrainements-${today()}.json`,JSON.stringify({app:APP,version:1,exportedAt:new Date().toISOString(),seances:rows},null,1));
 $('#ex-csv').onclick=()=>{const k=ACT.jogging.f,u={dur:'hh:mm:ss',pace:'mm:ss/km',diff:'1 à 10'};out(`entrainements-${today()}.csv`,'\ufeff'+[['Activité','Date','Heure de départ',...k.map(x=>`${F[x].s} (${u[x]||F[x].u})`),...(nFic()?['Fictive']:[])],...rows.map(r=>[ACT[r.a].n,r.date,r.time||'',...k.map(x=>r[x]==null?'':x==='dur'?hms(r[x]):x==='pace'?ms(r[x]):String(r[x]).replace('.',',')),...(nFic()?[r.f?'oui':'non']:[])])].map(l=>l.join(';')).join('\r\n'))};
-function norm(id,x){if(!x||!ACT[x.a]||!okDate(x.date)||!(x.dur>0)||!(x.dist>0)||!/^[\w.~:@+-]{1,100}$/.test(id||''))return null;const o={id,a:x.a,date:x.date,time:/^\d\d:\d\d$/.test(x.time||'')?x.time:null};for(const k of ACT[x.a].f)o[k]=typeof x[k]==='number'&&isFinite(x[k])?x[k]:null;if('pace'in o)o.paceAuto=!!x.paceAuto;if(x.f===true)o.f=true;return o}
+function norm(id,x){if(!x||!ACT[x.a]||!okDate(x.date)||!(x.dur>0)||!(x.dist>0)||!/^[\w.~:@+-]{1,100}$/.test(id||''))return null;const o={id,a:x.a,date:x.date,time:/^\d\d:\d\d$/.test(x.time||'')?x.time:null};for(const k of ACT[x.a].f)o[k]=typeof x[k]==='number'&&isFinite(x[k])?x[k]:null;o.rec=ecart(o.hrfin,o.hr2);if('pace'in o)o.paceAuto=!!x.paceAuto;if(x.f===true)o.f=true;return o}
 let imp=null;$('#im').onchange=async e=>{const f=e.target.files[0];tell('');$('#im-box').hidden=true;if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!==APP)throw 0;imp=j.seances.map(x=>norm(x.id,x)).filter(Boolean);if(!imp.length)throw 0;const d=imp.map(x=>x.date).sort();$('#im-t').textContent=`${pl(imp.length,'séance')}, du ${fDate(d[0])} au ${fDate(d.at(-1))}. Une séance déjà présente sera remplacée par celle du fichier.`;$('#im-box').hidden=false}catch(x){tell("Ce fichier n'est pas une copie de sauvegarde de cet outil. Choisis un fichier entrainements-….json.",1)}e.target.value=''};
 $('#im-no').onclick=()=>{$('#im-box').hidden=true};
 $('#im-ok').onclick=async()=>{if(!col){tell('La connexion se prépare encore. Réessaie dans quelques secondes.',1);return}const b=$('#im-ok');b.disabled=true;let n=0;try{for(const{id,...x}of imp){await late(col.doc(id).set(x),12000);n++;tell(`${n} sur ${imp.length}…`)}$('#im-box').hidden=true;tell(`${pl(n,'séance')} rechargée${n>1?'s':''}.`)}catch(e){tell(`Arrêté après ${n} sur ${imp.length}. Touche Fusionner pour reprendre, il n'y aura pas de doublon.`,1)}b.disabled=false};
