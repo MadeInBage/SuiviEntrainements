@@ -162,6 +162,17 @@ dialog[open]{transform:none;transition:transform .45s cubic-bezier(.32,.72,0,1),
 </section>
 <div id="pages" style="display:contents"></div>
 
+<style>
+.cxa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cxa button:first-child{grid-column:1/-1}
+@media(min-width:760px){.cxa{grid-template-columns:repeat(5,1fr)}.cxa button:first-child{grid-column:auto}}
+.cxa button{min-height:44px;border-radius:22px;padding:0 10px;border:1px solid var(--line);background:none;color:var(--mut);font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.cxa button:active{transform:scale(.97)}.cxa button[aria-pressed=true]{background:var(--fld);border-color:var(--acct);box-shadow:inset 0 0 0 1px var(--acct);color:var(--ink);font-weight:700}
+.cxa svg{width:14px;height:14px;flex:none;overflow:visible}.cxa button[aria-pressed=false] svg{opacity:.45}
+.m-jogging{fill:var(--acc)}.m-tapis{fill:var(--ink)}.m-rameur{fill:var(--mut)}.m-velo{fill:var(--card);stroke:var(--acct);stroke-width:2}
+.ch .rep{stroke:var(--mut);stroke-dasharray:3 3}.ch .ax{fill:var(--ink);font-weight:600}.cxs{outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.cxs:focus-visible{outline:2px solid var(--acct)}
+.tip.cx{top:0;font-weight:400;min-width:150px}.tip.cx b{display:block;font-size:14px;font-weight:700}.tip.cx p{display:flex;justify-content:space-between;gap:16px}.tip.cx p span{font-size:13px}.tip.cx p strong{font-weight:600}.tip.cx em{display:block;font-style:normal;font-size:12px;color:var(--acct);margin-top:4px}
+</style>
 <section data-v="analyses">
 <header><h1>Analyses</h1><p id="an-sum"></p></header>
 <div class="gs" id="an-per"></div>
@@ -171,6 +182,10 @@ dialog[open]{transform:none;transition:transform .45s cubic-bezier(.32,.72,0,1),
 <details class="card full" data-fold="an-prog" open><summary><h2>Progression, séance par séance</h2><svg class="i caret"></svg></summary><div class="body">
 <div class="two"><div class="sel"><span class="note">Activité</span><div class="gs" id="pg-a"></div></div><label class="sel"><span class="note">Mesure</span><select id="pg-m"></select></label></div>
 <div id="pg-ch"></div></div></details>
+<details class="card full" data-fold="an-croix" open><summary><h2>Croiser deux mesures</h2><svg class="i caret"></svg></summary><div class="body">
+<div class="sel"><span class="note" id="cx-al">Activités, une ou plusieurs</span><div class="cxa" id="cx-a" role="group" aria-labelledby="cx-al"></div></div>
+<div class="two"><label class="sel"><span class="note">Abscisse (axe horizontal)</span><select id="cx-x"></select></label><label class="sel"><span class="note">Ordonnée (axe vertical)</span><select id="cx-y"></select></label></div>
+<div id="cx-ch"></div></div></details>
 </div></section>
 
 <section data-v="objectifs">
@@ -449,13 +464,13 @@ $('#dl-d').onclick=async()=>{const b=$('#dl-d');if(!arm){arm=1;b.textContent='Co
 
 /* ---------- Analyses ---------- */
 function analyses(){
- const E=['#an-dist','#an-dur','#pg-ch'].map(x=>$(x));if(!rows){$('#an-sum').textContent='';E.forEach(e=>e.innerHTML=wait());return}
+ const E=['#an-dist','#an-dur','#pg-ch','#cx-ch'].map(x=>$(x));if(!rows){$('#an-sum').textContent='';E.forEach(e=>e.innerHTML=wait());return}
  const from=iso(add(D(today()),1-per)),R=rows.filter(r=>r.date>=from),pn=per===365?'12 mois':per+' jours';
  $('#an-sum').innerHTML=R.length?`<b>${pl(R.length,'séance')}</b>, <b>${nf(sum(R,'dist'),1)} km</b> et <b>${hm(sum(R,'dur'))}</b> en ${pn}.`:rows.length?`Aucune séance en ${pn}. Essaie une période plus longue.`:'Les analyses apparaîtront après ta première séance.';
  const line=(el,k,sc,un,fmt)=>{const v=AK.map(a=>[a,sum(R.filter(r=>r.a===a),k)/sc,R.filter(r=>r.a===a).length]),mx=Math.max(...v.map(x=>x[1]));if(!mx){el.innerHTML='<p class="empty">Aucune séance dans cette période.</p>';return}
   const n=Math.max(8,Math.min(48,Math.floor((el.clientWidth||300)/11))),u=nice(mx,n);
   el.innerHTML=`<p class="lab">1 point = ${nf(u,u%1?1:0)} ${un} · point réduit = fraction</p><div>`+v.map(([a,x,c])=>{const q=x/u,w=Math.floor(q+1e-9),f=q-w;return`<div class="dr"><div>${icon(a)}${ACT[a].n}<span>${fmt(x)}</span></div><div class="ds" aria-hidden="true">${'<i></i>'.repeat(w)}${f>.001?`<i style="--s:${Math.max(3,8*Math.sqrt(f)).toFixed(1)}px"></i>`:''}</div><p class="note">${c?pl(c,'séance'):'Aucune séance'}</p></div>`}).join('')+'</div>'};
- line(E[0],'dist',1,'km',x=>nf(x,1)+' km');line(E[1],'dur',60,'min',x=>hm(x*60));prog(from)}
+ line(E[0],'dist',1,'km',x=>nf(x,1)+' km');line(E[1],'dur',60,'min',x=>hm(x*60));prog(from);croix(R)}
 function prog(from){const a=pgA,m=$('#pg-m').value,el=$('#pg-ch'),R=of(a).filter(r=>r.date>=from&&r[m]!=null).reverse();
  if(R.length<2){el.innerHTML=`<p class="empty">${R.length?'Une seule séance':'Aucune séance'} avec cette mesure dans la période. Il en faut au moins deux pour voir une progression.</p>`;return}
  el.innerHTML=`<p class="lab" style="margin-bottom:4px">1 point = 1 séance${m==='pace'?' · plus bas = plus rapide':''}</p><div class="ch"></div>`;
@@ -470,6 +485,59 @@ function prog(from){const a=pgA,m=$('#pg-m').value,el=$('#pg-ch'),R=of(a).filter
 let pgA='jogging';
 const fillM=()=>{const m=$('#pg-m'),o=m.value,f=ACT[pgA].f.filter(k=>k!=='hrfin'&&k!=='hr2');m.innerHTML=f.map(k=>`<option value="${k}">${F[k].t.replace('ext.','extérieure').replace('Fréq. cardiaque moy.','Fréquence cardiaque moyenne')}</option>`).join('');m.value=f.includes(o)?o:f.includes('pace')?'pace':'dist'};fillM();
 glide($('#pg-a'),'Activité',[['jogging','Jogging'],['tapis','Tapis'],['rameur','Rameur'],['velo','Vélo']],()=>pgA,v=>{pgA=v;fillM();analyses()});$('#pg-m').onchange=analyses;if(![30,90,365].includes(per))per=30;glide($('#an-per'),'Période',[[30,'30 jours'],[90,'90 jours'],[365,'12 mois']],()=>per,v=>{per=v;LS.set('per',v);analyses()});
+
+/* ---------- Croiser deux mesures : un point par séance, activités et axes au choix ---------- */
+const CN={jogging:'Jogging',tapis:'Tapis',rameur:'Rameur',velo:'Vélo'},CK=['date','time',...ACT.jogging.f];
+const cNom=k=>k==='date'?'Date':k==='time'?'Heure de départ':full(k),cAxe=k=>k==='date'?'Date':k==='time'?'Heure de départ':k==='dur'?'Temps':`${F[k].s} (${k==='pace'?'min/km':k==='diff'?'1 à 10':F[k].u})`;
+const cVal=(r,k)=>k==='date'?J(r.date):k==='time'?(r.time?+r.time.slice(0,2)*60+ +r.time.slice(3):null):r[k]??null;
+const cTxt=(r,k)=>k==='date'?fDate(r.date):k==='time'?r.time:val(k,r[k]);
+/* une forme et une teinte par activité, centrées sur 0,0 */
+const cMarq=a=>`<${{jogging:'circle r="5"',tapis:'path d="M0,-6L5.8,4.5H-5.8Z"',rameur:'rect x="-4.5" y="-4.5" width="9" height="9" rx="1"',velo:'path d="M0,-5.5L5.5,0L0,5.5L-5.5,0Z"'}[a]} class="m-${a}"/>`;
+let cx={a:[...AK],x:'dist',y:'dur'};
+try{const s=JSON.parse(LS.get('croix')||'{}');if(Array.isArray(s.a))cx.a=AK.filter(a=>s.a.includes(a));for(const q of['x','y'])if(CK.includes(s[q]))cx[q]=s[q]}catch(e){}
+const cGarde=()=>{LS.set('croix',JSON.stringify(cx));analyses()};
+$('#cx-a').innerHTML=`<button type="button" data-c="*">Toutes</button>`+AK.map(a=>`<button type="button" data-c="${a}"><svg viewBox="-7 -7 14 14" aria-hidden="true">${cMarq(a)}</svg>${CN[a]}</button>`).join('');
+$('#cx-a').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;cx.a=c==='*'?(cx.a.length===AK.length?[]:[...AK]):AK.filter(a=>cx.a.includes(a)!==(a===c));cGarde()};
+for(const q of['x','y']){const s=$('#cx-'+q);s.innerHTML=CK.map(k=>`<option value="${k}">${cNom(k)}</option>`).join('');s.value=cx[q];s.onchange=()=>{cx[q]=s.value;cGarde()}}
+/* axe : bornes et graduations rondes selon la mesure, n intervalles au plus */
+function cAxis(k,V,n){let lo=Math.min(...V),hi=Math.max(...V);
+ if(k==='date'){const p=Math.max(1,(hi-lo)*.04),g=[],m=Math.max(1,Math.min(n,hi-lo));for(let i=0;i<=m;i++)g.push(Math.round(lo+(hi-lo)*i/m));return{lo:lo-p,hi:hi+p,g:[...new Set(g)],f:v=>fShort(D(Ji(v)))}}
+ const P=k==='dur'?[10,30,60,120,300,600,900,1800,3600,7200,14400,36000]:k==='pace'?[5,10,15,30,60,120,300,600]:k==='time'?[15,30,60,120,180,240,360]:[.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000].filter(p=>k==='dist'||p>=1);
+ const s=P.find(p=>Math.ceil(hi/p)-Math.floor(lo/p)<=n)||P.at(-1);let a=Math.floor(lo/s),b=Math.ceil(hi/s);if(a===b){b++;if(a>0||k==='temp'||k==='rec')a--}
+ return{lo:a*s,hi:b*s,g:Array.from({length:b-a+1},(_,i)=>(a+i)*s),f:v=>k==='dur'?(s<60?hms(v):hm(v)):k==='pace'?ms(v):k==='time'?`${p2(Math.floor(v/60))}:${p2(v%60)}`:nf(v,s<1?1:0)}}
+function croix(R){const el=$('#cx-ch'),{a:A,x:kx,y:ky}=cx,vide=t=>{el.innerHTML=`<p class="empty">${t}</p>`};
+ $$('#cx-a button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==='*'?A.length===AK.length:A.includes(b.dataset.c)));
+ if(!A.length)return vide('Choisis au moins une activité.');
+ const S=R.filter(r=>A.includes(r.a)),suit=(a,k)=>k==='date'||k==='time'||ACT[a].f.includes(k),et=l=>l.length>1?l.slice(0,-1).join(', ')+' et '+l.at(-1):l[0];
+ const Q=S.filter(r=>cVal(r,kx)!=null&&cVal(r,ky)!=null).sort((p,q)=>cVal(p,kx)-cVal(q,kx)||cVal(p,ky)-cVal(q,ky)),notes=[];
+ for(const k of new Set([kx,ky])){const no=A.filter(a=>!suit(a,k));if(no.length)notes.push(`« ${cNom(k)} » n'est pas une mesure suivie pour ${et(no.map(a=>CN[a]))}.`)}
+ const mq=S.filter(r=>suit(r.a,kx)&&suit(r.a,ky)).length-Q.length;if(mq)notes.push(`${pl(mq,'séance')} sans point : une des deux mesures n'a pas été notée.`);
+ if(!S.length)return vide('Aucune séance de ce choix dans la période.');
+ if(!Q.length)return vide('Aucune séance ne porte ces deux mesures à la fois. '+notes.join(' '));
+ const sens=[ky==='pace'&&'plus bas = plus rapide',kx==='pace'&&'plus à gauche = plus rapide'].filter(Boolean);
+ el.innerHTML=`<p class="lab">1 point = 1 séance${sens.map(s=>' · '+s).join('')}</p><p class="note">${pl(Q.length,'séance')}. Touche un point pour voir le détail.</p><div class="ch" style="margin-top:10px"></div>${notes.map(n=>`<p class="note" style="margin-top:6px">${n}</p>`).join('')}`;
+ const c=$('.ch',el),W=c.clientWidth;if(!W)return;
+ const ay=cAxis(ky,Q.map(r=>cVal(r,ky)),6),LG=Math.max(...ay.g.map(v=>ay.f(v).length))*6.6+14,H=Math.max(230,Math.min(380,W*.75)),T=30,M=10,pw=W-LG-2*M;
+ const ax=cAxis(kx,Q.map(r=>cVal(r,kx)),Math.max(2,Math.floor(pw/62)));
+ const X=v=>LG+M+(v-ax.lo)/(ax.hi-ax.lo)*pw,Y=v=>T+M+(1-(v-ay.lo)/(ay.hi-ay.lo))*(H-2*M),B=T+H;
+ let s=`<text class="ax" x="0" y="14">↑ ${esc(cAxe(ky))}</text>`;
+ for(const v of ay.g)s+=`<line x1="${LG}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${LG-8}" y="${Y(v)+4}" text-anchor="end">${ay.f(v)}</text>`;
+ let fin=-1e9;for(const v of ax.g){const l=ax.f(v),w=l.length*3.5,x=Math.max(w,Math.min(W-w,X(v)));s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${B}"/>`;if(x-w<fin+6)continue;fin=x+w;s+=`<text x="${x}" y="${B+20}" text-anchor="middle">${l}</text>`}
+ s+=`<text class="ax" x="${W}" y="${B+44}" text-anchor="end">${esc(cAxe(kx))} →</text><g class="gu"></g>`;
+ const Pt=Q.map(r=>[X(cVal(r,kx)),Y(cVal(r,ky))]);
+ s+=Q.map((r,i)=>`<g class="c" transform="translate(${Pt[i][0].toFixed(1)},${Pt[i][1].toFixed(1)})">${cMarq(r.a)}</g>`).join('');
+ c.innerHTML=`<svg class="cxs" viewBox="0 0 ${W} ${B+52}" height="${B+52}" tabindex="0" role="img" aria-label="${esc(`${cNom(ky)} selon ${cNom(kx)}, ${pl(Q.length,'séance')}. Flèches gauche et droite pour parcourir les points.`)}">${s}</svg><div class="tip cx" role="status" hidden></div>`;
+ const sv=$('svg',c),tip=$('.tip',c),gs=$$('g.c',c);let sel=-1,fixe=false,G=[]; /* G : les séances superposées au point touché */
+ const pres=(i,j)=>Math.hypot(Pt[i][0]-Pt[j][0],Pt[i][1]-Pt[j][1])<=6,groupe=i=>Q.map((_,j)=>j).filter(j=>pres(i,j));
+ const show=(i,g)=>{sel=i;c.classList.toggle('h',i>=0);gs.forEach((e,j)=>e.classList.toggle('on',j===i));tip.hidden=i<0;const gu=$('.gu',c);if(i<0){gu.innerHTML='';return}
+  const r=Q[i],[x,y]=Pt[i];gu.innerHTML=`<line class="rep" x1="${LG}" x2="${x}" y1="${y}" y2="${y}"/><line class="rep" x1="${x}" x2="${x}" y1="${y}" y2="${B}"/>`;
+  tip.innerHTML=`<span>${fDate(r.date)}</span><b>${ACT[r.a].n}</b>${[...new Set([kx,ky])].filter(k=>k!=="date").map(k=>`<p><span>${k==='date'||k==='time'?cNom(k):F[k].s}</span><strong>${cTxt(r,k)}</strong></p>`).join('')}${g.length>1?`<em>${g.indexOf(i)+1} de ${g.length} ici, touche encore</em>`:''}`;
+  const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(0,Math.min(W-w,x-w/2))+'px';tip.style.top=(y-h-14>=-20?y-h-14:y+16)+'px'};
+ const vise=e=>{const b=c.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let j=0,m=1e9;Pt.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<m){m=d;j=i}});return m<=32?j:-1};
+ sv.onclick=e=>{const j=vise(e);if(j<0){fixe=false;show(-1);return}let n=j;if(fixe&&G.length>1&&G.includes(sel)&&G.includes(j))n=G[(G.indexOf(sel)+1)%G.length];else G=[j,...groupe(j).filter(i=>i!==j)];fixe=true;show(n,G)};
+ sv.onpointermove=e=>{if(e.pointerType!=='mouse'||fixe)return;const j=vise(e);if(j===sel)return;show(j,j<0?[]:[j,...groupe(j).filter(i=>i!==j)])};
+ sv.onpointerleave=e=>{if(e.pointerType==='mouse'&&!fixe)show(-1)};
+ sv.onkeydown=e=>{if(e.key==='Escape'){fixe=false;show(-1);return}const n={ArrowRight:sel+1,ArrowUp:sel+1,ArrowLeft:sel-1,ArrowDown:sel-1,Home:0,End:Q.length-1}[e.key];if(n==null)return;e.preventDefault();fixe=true;show(Math.max(0,Math.min(Q.length-1,n)),[])}}
 
 /* ---------- Objectifs : une fiche « objectifs » à côté des séances, {annees:{2027:{sem,km,long}}} ---------- */
 let obj={};
