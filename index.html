@@ -147,7 +147,9 @@ dialog[open]{transform:none;transition:transform .45s cubic-bezier(.32,.72,0,1),
 .ob .gc.ok{color:var(--acct)}.ob .ds{margin:12px 0 8px}.ob .ds i.v::before{background:none;box-shadow:inset 0 0 0 1.5px var(--acc)}
 .pst{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;line-height:18px;font-weight:600;background:var(--soft)}.pst::before{content:"";width:7px;height:7px;border-radius:9px;background:var(--ink)}
 .pst.w{background:var(--fld);box-shadow:inset 0 0 0 1px var(--line)}.pst.w::before{background:var(--open)}.pst.r{background:var(--redbg);color:var(--red)}.pst.r::before{background:var(--red)}
-.of{display:grid;gap:8px}.kv dd{flex:none}.ob .gc+.note{margin-top:10px}.leg i.v{background:none;border:1.5px solid var(--acc)}
+.of{display:grid;gap:8px}.kv dd{flex:none}.ob .gc+.note{margin-top:10px}.cu{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.ct{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round}
+.ch .gd{stroke:var(--mut)}.lgt{display:inline-block;vertical-align:middle;margin-right:6px}
+.leg i.v{background:none;border:1.5px solid var(--acc)}
 </style>
 <section data-v="progression">
 <header><h1 id="pr-h">Progression</h1><p id="pr-sum"></p></header>
@@ -156,6 +158,7 @@ dialog[open]{transform:none;transition:transform .45s cubic-bezier(.32,.72,0,1),
 <details class="card" data-fold="pr-s" open><summary><h2>Cette semaine <span class="cnt" id="pr-sc"></span></h2><svg class="i caret"></svg></summary><div class="body" id="pr-s"></div></details>
 <details class="card" data-fold="pr-m" open><summary><h2>Ce mois-ci <span class="cnt" id="pr-mc"></span></h2><svg class="i caret"></svg></summary><div class="body" id="pr-m"></div></details>
 <details class="card" data-fold="pr-a" open><summary><h2>L'année <span class="cnt" id="pr-ac"></span></h2><svg class="i caret"></svg></summary><div class="body" id="pr-a"></div></details>
+<details class="card" data-fold="pr-g" id="pr-gc" open><summary><h2>Distance cumulée <span class="cnt" id="pr-gn"></span></h2><svg class="i caret"></svg></summary><div class="body" id="pr-g"></div></details>
 <p class="msg" id="pr-trop" hidden>Le retard est trop grand pour être rattrapé à un rythme raisonnable. Les cibles sont plafonnées à 1,5 fois le rythme prévu : révise peut-être ton objectif annuel.</p>
 <p class="leg note"><span><i></i>Fait</span><span><i class="v"></i>À faire</span></p>
 <p class="note">Ce qui reste pour l'année est réparti également sur les jours qui restent. Un retard se rattrape donc petit à petit, et une avance allège les semaines suivantes.</p></div>
@@ -195,7 +198,7 @@ dialog[open]{transform:none;transition:transform .45s cubic-bezier(.32,.72,0,1),
 <details class="card" data-fold="ob-f" open><summary><h2>Mes cibles</h2><svg class="i caret"></svg></summary><form class="body" id="ob-form" novalidate>
 <div class="of">
 <label class="f" data-o="sem"><span class="t">Entraînements par semaine, en moyenne</span><span class="v"><input id="ob-sem" autocomplete="off" inputmode="decimal" placeholder="0"><span class="u">séances</span></span></label>
-<label class="f" data-o="km"><span class="t">Jogging dans l'année</span><span class="v"><input id="ob-km" autocomplete="off" inputmode="decimal" placeholder="0"><span class="u">km</span></span></label>
+<label class="f" data-o="km"><span class="t">Jogging et tapis dans l'année</span><span class="v"><input id="ob-km" autocomplete="off" inputmode="decimal" placeholder="0"><span class="u">km</span></span></label>
 <label class="f" data-o="long"><span class="t">Longues sorties par mois</span><span class="v"><input id="ob-long" autocomplete="off" inputmode="numeric" placeholder="0"><span class="u">sorties</span></span></label></div>
 <p class="note">Un champ laissé vide n'est pas suivi.</p>
 <p class="msg" id="ob-msg" role="status" hidden></p>
@@ -203,8 +206,8 @@ dialog[open]{transform:none;transition:transform .45s cubic-bezier(.32,.72,0,1),
 <details class="card" data-fold="ob-r" open><summary><h2>Ce que ça représente</h2><svg class="i caret"></svg></summary><div class="body" id="ob-r"></div></details>
 <details class="card" data-fold="ob-d" open><summary><h2>Ce qui compte</h2><svg class="i caret"></svg></summary><div class="body"><div style="display:grid;gap:12px">
 <p><b>Entraînements.</b> <span class="note">Toutes les séances, peu importe l'activité.</span></p>
-<p><b>Jogging.</b> <span class="note">Les séances de la page Jogging. Le tapis de course n'est pas compté.</span></p>
-<p><b>Longue sortie.</b> <span class="note">Un jogging d'au moins le double de la distance moyenne de tes joggings du même mois, elle-même comprise. Le compte peut donc changer jusqu'à la fin du mois.</span></p>
+<p><b>Jogging et tapis.</b> <span class="note">La distance des séances de jogging et de tapis de course.</span></p>
+<p><b>Longue sortie.</b> <span class="note">Un jogging d'au moins le double de la distance moyenne de tes joggings du même mois, elle-même comprise. Le tapis n'entre pas dans ce calcul. Le compte peut donc changer jusqu'à la fin du mois.</span></p>
 <p><b>Semaine.</b> <span class="note">Du dimanche au samedi.</span></p></div></div></details>
 </div></section>
 
@@ -550,7 +553,7 @@ function longues(r,mois){const j=r.filter(x=>x.a==='jogging'&&x.date.startsWith(
  return{n,L,min,perd}}
 /* Bilan d'une année à une date donnée. Part d'une période = ce qui restait à son début × ses jours ÷ jours restants dans l'année.
    Plafond : 1,5 fois le rythme prévu, pour qu'un gros retard ne donne pas une semaine démesurée. */
-function bilan(Y,ref,o,R){const N=nJours(Y),a0=J(`${Y}-01-01`),z=a0+N-1,t=J(ref),r=R.filter(x=>x.date.startsWith(Y+'-')),jo=r.filter(x=>x.a==='jogging'),mo=ref.slice(0,7),[,mm]=mo.split('-').map(Number);
+function bilan(Y,ref,o,R){const N=nJours(Y),a0=J(`${Y}-01-01`),z=a0+N-1,t=J(ref),r=R.filter(x=>x.date.startsWith(Y+'-')),jo=r.filter(x=>x.a==='jogging'||x.a==='tapis'),mo=ref.slice(0,7),[,mm]=mo.split('-').map(Number);
  const s0=t-D(ref).getDay(),m0=J(mo+'-01'),m1=J(iso(new Date(Y,mm,0))),P={s:[Math.max(a0,s0),Math.min(z,s0+6)],m:[m0,m1]},out={Y,P:{},N};
  const dans=(l,a,b)=>l.filter(x=>{const j=J(x.date);return j>=a&&j<=b});
  const A=o.sem?Math.round(o.sem*N/7):0,lg=longues(r,mo);
@@ -566,7 +569,7 @@ function bilan(Y,ref,o,R){const N=nJours(Y),a0=J(`${Y}-01-01`),z=a0+N-1,t=J(ref)
  if(o.km){const f=r1(sum(jo,'dist'));y.km={c:o.km,f,att:r1(o.km*e/N),st:et(f,o.km,o.km/N*3.5,'',1)}}
  if(o.long){let ok=0,tot=0;for(let m=1;m<=mm;m++){const n=longues(r,`${Y}-${p2(m)}`).L.length;tot+=n;if(m<mm&&n>=o.long)ok++}const mq=mm-1-ok;y.long={c:12*o.long,f:tot,ok,fin:mm-1,st:mq?[mq>1?'r':'w',`${mq} mois manqué${mq>1?'s':''}`]:['','Dans le rythme']}}
  out.lg=lg;return out}
-const OB={sem:['Entraînements',v=>v>1?'séances':'séance'],km:['Jogging',()=>'km'],long:['Longues sorties',v=>v>1?'sorties':'sortie']};
+const OB={sem:['Entraînements',v=>v>1?'séances':'séance'],km:['Jogging et tapis',()=>'km'],long:['Longues sorties',v=>v>1?'sorties':'sortie']};
 function points(f,c,km){const mx=Math.max(f,c);if(!mx)return'';let u=nice(mx,30);if(!km)u=Math.max(1,u);const q=f/u,w=Math.floor(q+1e-9),fr=q-w,n=Math.max(0,Math.ceil(c/u-1e-9)-w-(fr>.001?1:0));
  return`<div class="ds" aria-hidden="true">${'<i></i>'.repeat(w)}${fr>.001?`<i style="--s:${Math.max(3,8*Math.sqrt(fr)).toFixed(1)}px"></i>`:''}${'<i class="v"></i>'.repeat(n)}</div><p class="note">1 point = ${nf(u,u%1?1:0)} ${km?'km':u>1?'séances':'séance'}</p>`}
 const nb=(k,v)=>nf(v,k==='km'?1:0);
@@ -576,23 +579,43 @@ function rangee(k,q,B,quand){const x=q[k];if(!x)return'';const rest=reste(k,x),o
  let n=x.c?`${nb(k,x.f)} sur ${nb(k,x.c)} ${OB[k][1](x.c)} ${quand}`:k==='long'?(x.f?`${pl(x.f,'longue sortie')} cette semaine, en avance`:x.reste>0?'Rien à prévoir cette semaine, ce sera plus tard dans le mois.':'Le compte du mois est bon.'):x.f?`${nb(k,x.f)} ${OB[k][1](x.f)} ${quand}, rien d'exigé`:'Rien à faire pour rester dans le rythme';
  if(k==='long'&&rest)n+='<br>'+seuil(B);
  return`<div class="ob"><div class="nm lab">${OB[k][0]}</div><p class="gc${ok?' ok':''}">${ok?'Fait':nb(k,rest)}${ok?'':`<small>${OB[k][1](rest)} à faire</small>`}</p>${points(x.f,x.c,k==='km').replace(k==='long'?/séances?/:/$^/,'sortie')}<p class="note">${n}</p></div>`}
+/* Distance cumulée de l'année, jogging et tapis : prévue en pointillé (rythme égal chaque jour), réelle en trait plein */
+function cumul(V,B){const c=$('#pr-gc'),el=$('#pr-g');c.hidden=!B.an.km;if(!B.an.km)return;$('#pr-gn').textContent=`· ${V.Y}`;
+ const N=B.N,km=V.o.km,a0=J(`${V.Y}-01-01`),t=V.avant?-1:J(V.ref)-a0,j=Array(N).fill(0);
+ for(const r of rows)if((r.a==='jogging'||r.a==='tapis')&&r.date.startsWith(V.Y+'-'))j[J(r.date)-a0]+=r.dist;
+ const C=[];let q=0;for(let i=0;i<=t;i++)C.push(q+=j[i]);
+ const x=B.an.km,e=r1(x.f-x.att),prevu=i=>i>=N-1?km:km*i/N;
+ el.innerHTML=`<p class="msg">${V.avant?`La ligne réelle partira avec ta première séance de ${V.Y}.`:`<b>${nf(x.f,1)} km</b> faits, ${Math.abs(e)<.05?'exactement ce qui était prévu':`<b>${nf(Math.abs(e),1)} km</b> de ${e>0?'plus':'moins'} que prévu`} à ce jour.`}</p><p class="lab">Kilomètres, jogging et tapis</p><div class="ch"></div>
+ <p class="leg note"><span><svg class="lgt" width="24" height="6" aria-hidden="true"><path class="cu" d="M2,3H22"/></svg>Réel</span><span><svg class="lgt" width="24" height="6" aria-hidden="true"><path class="ct" d="M2,3H22"/></svg>Prévu pour atteindre ${nf(km,km%1?1:0)} km</span></p>`;
+ $$('.lgt',el).forEach(s=>s.style.width='24px');
+ const h=$('.ch',el),W=h.clientWidth;if(!W)return;const mx=Math.max(km,q),u=nice(mx,5),top=Math.ceil(mx/u-1e-9)*u,L=nf(top,u%1?1:0).length*7+10,T=40,H=W>700?280:200,R=8,X=i=>L+(W-L-R)*i/N,Y=v=>T+H*(1-v/top);
+ let s='';for(let v=0;v<=top+1e-9;v+=u)s+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v,u%1?1:0)}</text>`;
+ for(let m=0;m<12;m++){const a=J(`${V.Y}-${p2(m+1)}-01`)-a0,b=m<11?J(`${V.Y}-${p2(m+2)}-01`)-a0:N;s+=`<text x="${X((a+b)/2)}" y="${T+H+20}" text-anchor="middle">${W>560?MC[m]:MO[m][0].toUpperCase()}</text>`}
+ s+=`<path class="ct" d="M${X(0)},${Y(0)}L${X(N)},${Y(km)}"/>`;
+ if(C.length)s+=`<path class="cu" d="M${X(0)},${Y(0)}${C.map((v,i)=>`L${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('')}"/><circle class="d" cx="${X(t)}" cy="${Y(q)}" r="5"/>`;
+ h.innerHTML=`<svg viewBox="0 0 ${W} ${T+H+28}" height="${T+H+28}" role="img" aria-label="${esc(`Distance cumulée ${V.Y}, jogging et tapis. Objectif : ${nf(km)} km. Réel à ce jour : ${nf(q,1)} km. Prévu à ce jour : ${nf(x.att,1)} km.`)}">${s}<g class="gu"></g><rect x="0" y="0" width="${W}" height="${T+H}" fill="transparent"/></svg>`;
+ const sv=$('svg',h);let tip;const off=()=>{tip?.remove();tip=null;$('.gu',h).innerHTML=''};
+ const on=e=>{const i=Math.max(0,Math.min(N-1,Math.round((e.clientX-h.getBoundingClientRect().left-L)/(W-L-R)*N))),xx=X(i);tip??=h.appendChild(Object.assign(document.createElement('div'),{className:'tip'}));
+  $('.gu',h).innerHTML=`<line class="gd" x1="${xx}" x2="${xx}" y1="${T}" y2="${T+H}"/>`+(i<=t?`<circle class="d" cx="${xx}" cy="${Y(C[i])}" r="4"/>`:'');
+  tip.innerHTML=`<span>${fDate(Ji(a0+i))}</span>${i<=t?`Réel ${nf(C[i],1)} km<br>`:''}Prévu ${nf(prevu(i),1)} km`;tip.style.top='-34px';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,xx-tip.offsetWidth/2))+'px'};
+ sv.onpointermove=on;sv.onpointerdown=on;sv.onpointerleave=off;sv.onpointercancel=off}
 function anneeVue(){const t=today(),y=+t.slice(0,4),o=cibles(obj[y]);if(o)return{Y:y,o,ref:t};const n=cibles(obj[y+1]);if(n&&t.slice(5,7)==='12')return{Y:y+1,o:n,ref:`${y+1}-01-01`,avant:J(`${y+1}-01-01`)-J(t)};return{Y:t.slice(5,7)==='12'?y+1:y}}
 function progression(){const V=anneeVue(),vide=$('#pr-vide'),c=$('#pr-c'),so=$('#pr-sum');
  $('#pr-h').textContent=rows&&V.o?`Progression ${V.Y}`:'Progression';
  if(!rows||!V.o){c.style.display='none';vide.hidden=false;so.textContent='';vide.innerHTML=!rows?wait():`<h2>Tes objectifs ${V.Y} ne sont pas encore fixés</h2><p class="empty">Choisis tes cibles pour l'année. Cette page te dira ensuite quoi faire chaque semaine et chaque mois pour les atteindre.</p><button class="btn p" id="pr-go">Fixer mes objectifs</button>`;const b=$('#pr-go');if(b)b.onclick=()=>{location.hash='objectifs'};return}
  c.style.display='contents';vide.hidden=true;const B=bilan(V.Y,V.ref,V.o,rows),K=['sem','km','long'].filter(k=>B.an[k]),S=B.P.s,M=B.P.m;
- const li=q=>K.map(k=>{const v=reste(k,q[k]);return v?`<b>${k==='km'?nf(v,1)+' km de jogging':k==='sem'?pl(v,'séance'):`${v} longue${v>1?'s':''} sortie${v>1?'s':''}`}</b>`:''}).filter(Boolean),et=l=>l.length>1?l.slice(0,-1).join(', ')+' et '+l.at(-1):l[0];
+ const li=q=>K.map(k=>{const v=reste(k,q[k]);return v?`<b>${k==='km'?nf(v,1)+' km de jogging ou de tapis':k==='sem'?pl(v,'séance'):`${v} longue${v>1?'s':''} sortie${v>1?'s':''}`}</b>`:''}).filter(Boolean),et=l=>l.length>1?l.slice(0,-1).join(', ')+' et '+l.at(-1):l[0];
  const l=li(S);so.innerHTML=V.avant?`L'année ${V.Y} commence ${V.avant===1?'demain':'dans '+V.avant+' jours'}. Voici ce que demandent ses premiers jours.`:l.length?`D'ici ${S.b===today()?'ce soir':D(S.b).getDay()===6?'samedi':'le '+jl(S.b)}, il te reste ${et(l)}.`:'Ta semaine est faite. Tout ce qui s’ajoute te met en avance.';
  $('#pr-sc').textContent=`· ${D(S.a).getMonth()===D(S.b).getMonth()?jl(S.a).split(' ')[0]:jl(S.a)} au ${jl(S.b)}`;$('#pr-mc').textContent=`· ${MO[D(M.a).getMonth()]}`;$('#pr-ac').textContent=`· ${V.Y}`;
  const court=J(S.b)-J(S.a)<6?`<p class="note">Semaine à cheval sur deux années : seuls les jours de ${V.Y} comptent.</p>`:'';
  $('#pr-s').innerHTML=`<div class="g3">${K.map(k=>rangee(k,S,B,'cette semaine')).join('')}</div>${court}`;
- $('#pr-trop').hidden=!B.trop;$('#pr-m').innerHTML=`<div class="g3">${K.map(k=>rangee(k,M,B,'ce mois-ci')).join('')}</div>`;
+ $('#pr-trop').hidden=!B.trop;cumul(V,B);$('#pr-m').innerHTML=`<div class="g3">${K.map(k=>rangee(k,M,B,'ce mois-ci')).join('')}</div>`;
  $('#pr-a').innerHTML=`<div class="g3">${K.map(k=>{const x=B.an[k],pc=x.f<x.c?Math.min(99,Math.round(x.f/x.c*100)):Math.floor(x.f/x.c*100),st=x.f>=x.c&&k!=='long'?['','Objectif atteint']:x.st;
   const n=k==='sem'?`Attendu à ce jour : ${nf(x.att)}. Ta moyenne : ${nf(x.moy,1)} par semaine, pour une cible de ${nf(V.o.sem,V.o.sem%1?1:0)}.`:k==='km'?`Attendu à ce jour : ${nf(x.att,1)} km.`:x.fin?`Mois réussis : ${x.ok} sur ${x.fin} terminé${x.fin>1?'s':''}.`:'Le premier mois est en cours.';
   return`<div class="ob"><div class="nm"><span class="lab">${OB[k][0]}</span>${V.avant?'':`<span class="pst ${st[0]}">${st[1]}</span>`}</div><p class="gc">${nb(k,x.f)}<small>sur ${nf(x.c,x.c%1?1:0)} ${OB[k][1](x.c)}</small></p>${points(x.f,x.c,k==='km').replace(k==='long'?/séance/:/$^/,'sortie')}<p class="note">${pc} % de l'objectif.${V.avant?'':' '+n}</p></div>`}).join('')}</div>`}
 
 /* ---------- Page Objectifs ---------- */
-const LIM={sem:[.5,21,1,'Entraînements par semaine'],km:[1,10000,1,'Jogging dans l’année'],long:[1,10,0,'Longues sorties par mois']};
+const LIM={sem:[.5,21,1,'Entraînements par semaine'],km:[1,10000,1,'Jogging et tapis dans l’année'],long:[1,10,0,'Longues sorties par mois']};
 let obY=0,obSale=false,obSync=null;
 const lireOb=()=>{const o={},bad=[];for(const k in LIM){const[a,b,d,n]=LIM[k],x=num($('#ob-'+k).value);if(x==null||x===0)continue;if(Number.isNaN(x)||x<a||x>b||(!d&&x%1))bad.push([k,`${n} : ${d?'un nombre':'un nombre entier'} entre ${nf(a,a%1?1:0)} et ${nf(b)}.`]);else o[k]=r1(x)}return{o,bad}};
 function objectifs(){const cy=+today().slice(0,4);if(obY!==cy&&obY!==cy+1){obY=today().slice(5,7)==='12'?cy+1:cy;obSync=null}
@@ -602,7 +625,7 @@ function objectifs(){const cy=+today().slice(0,4);if(obY!==cy&&obY!==cy+1){obY=t
 function dire(t,err){const m=$('#ob-msg');m.hidden=!t;m.textContent=t;m.className='msg'+(err?' err':'')}
 function repart(){const{o}=lireOb(),N=nJours(obY),l=[];
  if(o.sem)l.push(['Entraînements dans l’année',nf(Math.round(o.sem*N/7))],['Entraînements par mois','environ '+nf(o.sem*N/84,0)]);
- if(o.km)l.push(['Jogging par mois','environ '+nf(o.km/12,0)+' km'],['Jogging par semaine','environ '+nf(o.km/N*7,1)+' km']);
+ if(o.km)l.push(['Distance par mois','environ '+nf(o.km/12,0)+' km'],['Distance par semaine','environ '+nf(o.km/N*7,1)+' km']);
  if(o.long)l.push(['Longues sorties dans l’année',nf(12*o.long)],['Joggings nécessaires par mois','au moins '+nf(2*o.long+1)]);
  $('#ob-r').innerHTML=l.length?`<dl class="kv">${l.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>${o.long?`<p class="note">Sous ${2*o.long+1} joggings dans un mois, ${o.long>1?`${o.long} longues sorties sont impossibles`:'une longue sortie est impossible'} : une sortie très longue fait aussi monter la moyenne.</p>`:''}`:'<p class="empty">Entre une cible pour voir ce qu’elle demande par mois et par semaine.</p>'}
 $('#ob-form').oninput=e=>{obSale=true;dire('');$$('#ob-form .bad').forEach(x=>x.classList.remove('bad'));repart()};
