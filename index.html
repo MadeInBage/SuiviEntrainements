@@ -610,6 +610,14 @@ async function accueil(){const n=++accN,TOURS=3,ATTENTE=1100,DUREE=3400,go=(e,k,
    return{transform:`translate(${(R*r*Math.cos(a)).toFixed(2)}px,${(R*r*Math.sin(a)).toFixed(2)}px) scale(${Math.min(1,r*1.35).toFixed(4)})`}}),{duration:DUREE,delay:ATTENTE}));
  for(const x of['.ti','.si'])go($(x,ACC),[{opacity:1},{opacity:0}],{duration:600,delay:ATTENTE+DUREE-700});
  an[0].finished.then(fin,()=>{})}
+/* ---------- Mise à jour automatique : si le fichier en ligne est plus récent que celui affiché, on le recharge ---------- */
+let majT=0;
+async function maj(){if(!location.protocol.startsWith('http')||Date.now()-majT<6e4)return;majT=Date.now();
+ try{const u=location.pathname,r=await fetch(u,{method:'HEAD',cache:'no-store'}),lm=r.ok&&r.headers.get('last-modified');if(!lm||Date.parse(lm)<=Date.parse(document.lastModified)+1500)return;
+  if(sessionStorage.getItem(APP+'.maj')===lm)return; /* une seule tentative par version : jamais de boucle */
+  if(dlg.open||document.activeElement?.matches('input,select')){majT=0;return} /* pas pendant une saisie */
+  const n=await fetch(u,{cache:'reload'});if(!n.ok)return;await n.text();sessionStorage.setItem(APP+'.maj',lm);location.reload()}catch(e){}} /* hors ligne : on garde la version affichée */
+maj();document.addEventListener('visibilitychange',()=>{if(!document.hidden)maj()});
 accueil();
 function start(d){try{drafts=d?.drafts||JSON.parse(LS.get('draft')||'{}')||{}}catch(e){drafts={}}AK.forEach(a=>paintForm(a));ouvrir();addEventListener('hashchange',route);requestAnimationFrame(()=>requestAnimationFrame(()=>$('.rail').classList.add('rdy')));document.fonts?.ready.then(()=>render());connect()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({drafts}));hot?.ready?hot.ready(start):start(hot?.data);
